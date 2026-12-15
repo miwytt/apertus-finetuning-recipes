@@ -82,7 +82,16 @@ def load_model(model_args, training_args):
         "vision_tokenizer_config": "eager",
         "audio_tokenizer_config": "eager",
     }
-    model = AutoModelForImageTextToText.from_pretrained(model_args.model_name_or_path, **kwargs)
+    # Load it whole, outside zero.Init: the audio tokenizer's weight norm cannot be built from partitioned
+    # parameters. Every rank holds the full model on CPU until DeepSpeed partitions it in the trainer.
+    from transformers.integrations import deepspeed as hf_deepspeed
+
+    reference = hf_deepspeed._hf_deepspeed_config_weak_ref
+    hf_deepspeed.unset_hf_deepspeed_config()
+    try:
+        model = AutoModelForImageTextToText.from_pretrained(model_args.model_name_or_path, **kwargs)
+    finally:
+        hf_deepspeed._hf_deepspeed_config_weak_ref = reference
     # The multimodal class takes no use_cache argument: set it on the configs instead.
     for config in (model.config, getattr(model.config, "text_config", None)):
         if config is not None:
