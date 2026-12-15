@@ -26,6 +26,6 @@ for run in $RUNS; do
         --model_name_or_path "$MODEL" --attn_implementation sdpa --padding_free false \
         --train_files "$ROWS" --validation_file "" --eval_strategy no --eval_on_start false --save_strategy no \
         --max_length "$length" --max_steps 6 --gradient_accumulation_steps 1 --logging_steps 1 \
-        --use_liger_kernel "$liger" --log_memory true --dataset_num_proc 4 \
+        --use_liger_kernel "$liger" --log_memory true --report_to none --dataset_num_proc 4 \
         --output_dir "$SCRATCH/mt-smoke/memory-$SLURM_JOB_ID-$run" 2>&1 | grep -E "peak|Error|error|OutOfMemory|train_runtime|'loss'" || true
 done

@@ -24,7 +24,7 @@ lr_scheduler_kwargs:
 warmup_ratio: 0.03
 num_train_epochs: 1.0
 per_device_train_batch_size: 1
-gradient_accumulation_steps: 8
+gradient_accumulation_steps: 2  # 64 sequences per step on 8 nodes (mt_train.sh)
 gradient_checkpointing: true
 bf16: true
 seed: 42
@@ -38,4 +38,4 @@ save_strategy: steps
 save_steps: 0.1
 save_only_model: true
 logging_steps: 10
-report_to: none
+report_to: wandb  # entity and project: mt_train.sh
