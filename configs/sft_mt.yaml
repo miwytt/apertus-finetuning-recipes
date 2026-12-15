@@ -16,15 +16,14 @@ max_length: 16384  # fits: 47 GiB per GPU in the smoke test (job 4200025)
 padding_free: false  # needs flash attention; one sequence per GPU has no padding anyway
 dataset_num_proc: 32
 
-# Hyperparameters: a lower learning rate than for a base model, since the starting point is already an SFT model.
-learning_rate: 5.0e-6
-lr_scheduler_type: cosine_with_min_lr
-lr_scheduler_kwargs:
-  min_lr_rate: 0.1
-warmup_ratio: 0.03
+# Hyperparameters. As in Apertus 1.5 SFT (technical report, 4.2): a constant learning rate after warmup, 16,384 tokens.
+# Its 8B SFT used 6e-5 at 256 sequences per step; our steps are far smaller, so the rate comes from mt_lr_sweep.sh.
+learning_rate: 1.0e-5
+lr_scheduler_type: constant_with_warmup
+warmup_steps: 100
 num_train_epochs: 1.0
 per_device_train_batch_size: 1
-gradient_accumulation_steps: 2  # 64 sequences per step on 8 nodes (mt_train.sh)
+gradient_accumulation_steps: 4  # 128 sequences per step on 8 nodes (mt_train.sh)
 gradient_checkpointing: true
 bf16: true
 seed: 42

@@ -9,17 +9,17 @@
 #SBATCH --output=logs/mt-sft-%j.log
 
 # Translation SFT of Apertus 1.5 8B on one mix (configs/sft_mt.yaml), logged to W&B (michelle-wastl/apertus-mt-sft).
-# 8 nodes x 4 GPUs x gradient accumulation 2 = 64 sequences per optimizer step. Usage, from the repository root:
+# 8 nodes x 4 GPUs x gradient accumulation 4 = 128 sequences per optimizer step. Usage, from the repository root:
 #   sbatch mt_train.sh edu-random [extra sft_train.py arguments]
-# With fewer nodes, raise --gradient_accumulation_steps to keep 64 sequences per step.
+# With fewer nodes, raise --gradient_accumulation_steps to keep 128 sequences per step.
 set -euo pipefail
 MIX=${1:?mix: edu-random or next10-random}
 shift
+cd "${SLURM_SUBMIT_DIR:?}"  # the container starts in the EDF workdir
 VENV=${VENV:-$SCRATCH/venvs/apertus15-train}
 MIXES=/capstor/store/cscs/swissai/infra01/mt_sft_apertus_v2/data/train/mixes/v1
 RUN=$MIX+europarl-$(git rev-parse --short HEAD)-$SLURM_JOB_ID
 OUTPUT=$SCRATCH/mt-sft/runs/$RUN
-cd "${SLURM_SUBMIT_DIR:?}"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "uncommitted changes: commit before training"; exit 1; }
 mkdir -p "$OUTPUT"
 export WANDB_ENTITY=michelle-wastl WANDB_PROJECT=apertus-mt-sft WANDB_DIR=$OUTPUT
