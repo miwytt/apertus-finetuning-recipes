@@ -8,7 +8,7 @@
 #SBATCH --environment=apertus15
 #SBATCH --output=mt-sft-memory-%j.log
 
-# Peak GPU memory of full SFT of Apertus 1.5 8B (ZeRO-3, 4 GPUs, one sequence per GPU, gradient checkpointing) on
+# Peak GPU memory of full SFT of Apertus 1.5 8B (ZeRO-3 without zero.Init, 4 GPUs, one sequence per GPU, gradient checkpointing) on
 # rows that fill max_length. Usage, from the repository root:
 #   sbatch mt_smoke_memory.sh <rows.parquet> "8192 16384 16384:liger"
 set -euo pipefail
@@ -22,7 +22,7 @@ for run in $RUNS; do
     liger=false
     [[ $run == *:liger ]] && liger=true
     echo "=== max_length=$length liger=$liger"
-    "$VENV/bin/accelerate" launch --config_file configs/zero3.yaml sft_train.py --config configs/sft_mt.yaml \
+    "$VENV/bin/accelerate" launch --config_file configs/zero3_apertus15.yaml sft_train.py --config configs/sft_mt.yaml \
         --model_name_or_path "$MODEL" --attn_implementation sdpa --padding_free false \
         --train_files "$ROWS" --validation_file "" --eval_strategy no --eval_on_start false --save_strategy no \
         --max_length "$length" --max_steps 6 --gradient_accumulation_steps 1 --logging_steps 1 \
