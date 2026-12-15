@@ -1,0 +1,41 @@
+# Translation SFT of Apertus 1.5 8B SFT on one FineTranslations random subset plus Europarl
+# (datatrove-translation-apertus: scripts/build_mt_mix.py). Paths are on CSCS Clariden.
+
+# Model
+# swiss-ai/Apertus-v1.5-8B-SFT at 7249aa8, as a local snapshot: the container's huggingface_hub cannot read the cache.
+model_name_or_path: /iopsstor/scratch/cscs/mwastl/hf/hub/models--swiss-ai--Apertus-v1.5-8B-SFT/snapshots/7249aa827c177f6a23d839cad3e14d5b42ec0223
+attn_implementation: flash_attention_2
+dtype: bfloat16
+
+# Data: conversational prompt/completion rows; loss on the completion only.
+train_files: /capstor/store/cscs/swissai/infra01/mt_sft_apertus_v2/data/train/mixes/v1/edu-random+europarl/train/*.parquet
+validation_file: /capstor/store/cscs/swissai/infra01/mt_sft_apertus_v2/data/val/v1/validation.parquet
+validation_group_column: eval_group  # eval_ft_high_loss, eval_ft_mid_loss, eval_ft_low_loss, eval_europarl_loss
+completion_only_loss: true
+max_length: 8192
+padding_free: true
+dataset_num_proc: 32
+
+# Hyperparameters: a lower learning rate than for a base model, since the starting point is already an SFT model.
+learning_rate: 5.0e-6
+lr_scheduler_type: cosine_with_min_lr
+lr_scheduler_kwargs:
+  min_lr_rate: 0.1
+warmup_ratio: 0.03
+num_train_epochs: 1.0
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+gradient_checkpointing: true
+bf16: true
+seed: 42
+
+# Validation loss and checkpoints at the same steps, about ten times per run, and once before training.
+eval_strategy: steps
+eval_steps: 0.1
+eval_on_start: true
+per_device_eval_batch_size: 1
+save_strategy: steps
+save_steps: 0.1
+save_only_model: true
+logging_steps: 10
+report_to: none
