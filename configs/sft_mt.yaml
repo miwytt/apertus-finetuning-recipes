@@ -4,7 +4,7 @@
 # Model
 # swiss-ai/Apertus-v1.5-8B-SFT at 7249aa8, as a local snapshot: the container's huggingface_hub cannot read the cache.
 model_name_or_path: /iopsstor/scratch/cscs/mwastl/hf/hub/models--swiss-ai--Apertus-v1.5-8B-SFT/snapshots/7249aa827c177f6a23d839cad3e14d5b42ec0223
-attn_implementation: flash_attention_2
+attn_implementation: sdpa  # the container has no flash_attn
 dtype: bfloat16
 
 # Data: conversational prompt/completion rows; loss on the completion only.
@@ -12,8 +12,8 @@ train_files: /capstor/store/cscs/swissai/infra01/mt_sft_apertus_v2/data/train/mi
 validation_file: /capstor/store/cscs/swissai/infra01/mt_sft_apertus_v2/data/val/v1/validation.parquet
 validation_group_column: eval_group  # eval_ft_high_loss, eval_ft_mid_loss, eval_ft_low_loss, eval_europarl_loss
 completion_only_loss: true
-max_length: 8192
-padding_free: true
+max_length: 16384  # fits: 47 GiB per GPU in the smoke test (job 4200025)
+padding_free: false  # needs flash attention; one sequence per GPU has no padding anyway
 dataset_num_proc: 32
 
 # Hyperparameters: a lower learning rate than for a base model, since the starting point is already an SFT model.
