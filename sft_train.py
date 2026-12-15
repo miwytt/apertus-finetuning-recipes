@@ -74,6 +74,14 @@ def load_model(model_args, training_args):
         return AutoModelForCausalLM.from_pretrained(model_args.model_name_or_path, use_cache=use_cache, **kwargs)
     # Apertus 1.5 is one multimodal checkpoint. Text training keeps the whole model, so that the saved checkpoint
     # serves as before, and freezes the image and audio tokenizers, which text rows never reach.
+    # Its vision tokenizer supports only eager attention; the requested one goes to the language model.
+    attention = model_args.attn_implementation
+    kwargs["attn_implementation"] = {
+        "": attention,
+        "text_config": attention,
+        "vision_tokenizer_config": "eager",
+        "audio_tokenizer_config": "eager",
+    }
     model = AutoModelForImageTextToText.from_pretrained(model_args.model_name_or_path, **kwargs)
     # The multimodal class takes no use_cache argument: set it on the configs instead.
     for config in (model.config, getattr(model.config, "text_config", None)):
