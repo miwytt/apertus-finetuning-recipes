@@ -68,16 +68,17 @@ class PeakMemory(TrainerCallback):
 
 
 def load_model(model_args, training_args):
-    kwargs = dict(
-        dtype=model_args.dtype,
-        use_cache=False if training_args.gradient_checkpointing else True,
-        attn_implementation=model_args.attn_implementation,
-    )
+    use_cache = not training_args.gradient_checkpointing
+    kwargs = dict(dtype=model_args.dtype, attn_implementation=model_args.attn_implementation)
     if AutoConfig.from_pretrained(model_args.model_name_or_path).model_type != "apertus1p5":
-        return AutoModelForCausalLM.from_pretrained(model_args.model_name_or_path, **kwargs)
+        return AutoModelForCausalLM.from_pretrained(model_args.model_name_or_path, use_cache=use_cache, **kwargs)
     # Apertus 1.5 is one multimodal checkpoint. Text training keeps the whole model, so that the saved checkpoint
     # serves as before, and freezes the image and audio tokenizers, which text rows never reach.
     model = AutoModelForImageTextToText.from_pretrained(model_args.model_name_or_path, **kwargs)
+    # The multimodal class takes no use_cache argument: set it on the configs instead.
+    for config in (model.config, getattr(model.config, "text_config", None)):
+        if config is not None:
+            config.use_cache = use_cache
     for name, parameter in model.named_parameters():
         if ".vision_tokenizer." in name or ".audio_tokenizer." in name:
             parameter.requires_grad_(False)
