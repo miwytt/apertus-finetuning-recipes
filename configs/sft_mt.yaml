@@ -21,7 +21,7 @@ packing_strategy: bfd
 dataset_num_proc: 32
 
 # Hyperparameters. As in Apertus 1.5 SFT (technical report, 4.2): a constant learning rate after warmup, 16,384 tokens.
-# Its 8B SFT used 6e-5 at 256 rows of 16,384 tokens per step; ours are smaller, so the rate comes from mt_lr_sweep.sh.
+# Its 8B SFT used 6e-5 at 256 rows of 16,384 tokens per step (~4.2M); ours are ~0.5M, so 6e-5 * sqrt(0.5/4.2) ~ 2e-5.
 learning_rate: 2.0e-5
 lr_scheduler_type: constant_with_warmup
 warmup_steps: 100
