@@ -8,9 +8,9 @@
 #SBATCH --output=logs/mt-sft-%j.log
 
 # Translation SFT of Apertus 1.5 8B on one mix (configs/sft_mt.yaml), logged to W&B (michelle-wastl/apertus-mt-sft).
-# 8 nodes x 4 GPUs x gradient accumulation 4 = 128 sequences per optimizer step. Usage, from the repository root:
+# 8 nodes x 4 GPUs x one packed row of up to 16,384 tokens = ~0.5M tokens per optimizer step. Usage, from the repository root:
 #   sbatch mt_train.sh edu-random [extra sft_train.py arguments]
-# With fewer nodes, raise --gradient_accumulation_steps to keep 128 sequences per step.
+# With fewer nodes, raise --gradient_accumulation_steps to keep 32 rows per step.
 set -euo pipefail
 MIX=${1:?mix: edu-random or next10-random}
 shift
