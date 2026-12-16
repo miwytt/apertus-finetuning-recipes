@@ -1,5 +1,6 @@
 """Check that packed documents attend only to themselves with SDPA: the loss of each document must not change when it
-is packed after others (TRL's BFD packing resets position_ids per document; transformers masks by them).
+is packed after others (TRL's BFD packing resets position_ids per document; transformers masks by them, but only
+without a KV cache, as in training).
 
     python mt_check_packing.py <model> <validation.parquet> [attention, default sdpa]
 """
@@ -13,7 +14,7 @@ from transformers import AutoModelForImageTextToText, AutoTokenizer
 
 def losses(model, ids, positions, lengths):
     with torch.no_grad():
-        logits = model(input_ids=ids[None], position_ids=positions[None]).logits[0].float()
+        logits = model(input_ids=ids[None], position_ids=positions[None], use_cache=False).logits[0].float()
     nll = torch.nn.functional.cross_entropy(logits[:-1], ids[1:], reduction="none")
     out, start = [], 0
     for n in lengths:  # next-token loss within each document only
