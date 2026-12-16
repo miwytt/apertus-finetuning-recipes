@@ -24,7 +24,7 @@ mkdir -p "$OUTPUT"
 export WANDB_ENTITY=michelle-wastl WANDB_PROJECT=apertus-mt-sft WANDB_DIR=$OUTPUT
 export MAIN=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
 echo "run $RUN on $SLURM_JOB_NUM_NODES nodes, output $OUTPUT"
-srun --kill-on-bad-exit=1 --environment=apertus15 bash -c "cd $PWD && \"$VENV/bin/accelerate\" launch --config_file configs/zero3.yaml \
+srun --kill-on-bad-exit=1 --environment=apertus15 bash -c "cd $PWD && \"$VENV/bin/accelerate\" launch --config_file configs/zero3_multinode.yaml \
     --num_machines $SLURM_JOB_NUM_NODES --num_processes $((4 * SLURM_JOB_NUM_NODES)) \
     --machine_rank \$SLURM_NODEID --main_process_ip $MAIN --main_process_port 29500 \
     sft_train.py --config configs/sft_mt.yaml \
