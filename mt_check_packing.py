@@ -28,9 +28,11 @@ def main(model_path, validation):
     model = AutoModelForImageTextToText.from_pretrained(model_path, dtype=torch.bfloat16, attn_implementation=attention)
     model.to("cuda").eval()
     rows = pq.read_table(validation, columns=["prompt", "completion"]).slice(0, 4).to_pylist()
-    docs = [torch.tensor(tokenizer.apply_chat_template(r["prompt"] + r["completion"], tokenize=True), device="cuda")
-            for r in rows]
-    docs = [d if d.dim() == 1 else d["input_ids"] for d in docs]
+    docs = [
+        torch.tensor(tokenizer.apply_chat_template(r["prompt"] + r["completion"], return_dict=True)["input_ids"],
+                     device="cuda")
+        for r in rows
+    ]
     lengths = [len(d) for d in docs]
     alone = [losses(model, d, torch.arange(len(d), device="cuda"), [len(d)])[0] for d in docs]
     ids = torch.cat(docs)
