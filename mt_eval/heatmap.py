@@ -28,6 +28,7 @@ METRICS = {
     "metricx_error": ("MetricX-24 error (lower is better)", 25, 0, "{:.1f}"),
     "cometkiwi": ("COMET-Kiwi", 0.4, 0.9, "{:.2f}"),
     "language_match": ("Output in target language (%)", 0, 1, "{:.0%}"),
+    "truncated": ("Stopped at the token limit (%)", 0.3, 0, "{:.0%}"),  # loops; scale saturates at 30%
 }
 BLUE = LinearSegmentedColormap.from_list("blue", ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"])
 
@@ -52,7 +53,7 @@ def main():
     args = parser.parse_args()
     lines = [json.loads(line) for line in args.summary.open()]
     rows, cells = grid({line["group"]: line for line in lines if line["group_by"] == "direction"})
-    fig, axes = plt.subplots(1, len(METRICS), figsize=(16, 11), sharey=True)
+    fig, axes = plt.subplots(1, len(METRICS), figsize=(20, 11), sharey=True)
     for ax, (metric, (title, low, high, fmt)) in zip(axes, METRICS.items()):
         values = np.array([[c[metric] for c in pair] for pair in cells], dtype=float)
         ax.imshow((values - low) / (high - low), cmap=BLUE, vmin=0, vmax=1, aspect="auto")
@@ -71,7 +72,7 @@ def main():
     axes[0].set_yticks(range(len(rows)), rows, fontsize=8.5)
     fig.suptitle(args.title or args.summary.stem, x=0.01, ha="left", fontsize=13)
     fig.text(0.01, 0.01, "Darker = better on every panel. Fixed colour scales: chrF++ 0–70, MetricX 25–0, "
-             "COMET-Kiwi 0.4–0.9, language match 0–100%.", fontsize=8.5, color="#555555")
+             "COMET-Kiwi 0.4–0.9, language match 0–100%, token limit 30–0%.", fontsize=8.5, color="#555555")
     fig.tight_layout(rect=(0, 0.02, 1, 0.97))
     output = args.output or args.summary.with_suffix(".heatmap.png")
     fig.savefig(output, dpi=150)
