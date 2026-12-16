@@ -46,7 +46,7 @@ class MTScriptArguments(ScriptArguments):
     train_files: str | None = field(default=None, metadata={"help": "Glob of local training Parquet files."})
     validation_file: str | None = field(default=None, metadata={"help": "Local validation Parquet file."})
     validation_group_column: str | None = field(default=None, metadata={"help": "One eval loss per value."})
-    max_train_rows: int | None = field(default=None, metadata={"help": "Use only the first N rows (tests)."})
+    max_train_rows: int | None = field(default=None, metadata={"help": "Use N random rows (tests)."})
     drop_longer_than: int | None = field(
         default=None, metadata={"help": "Drop training rows whose `tokens` column exceeds this, instead of truncating."}
     )
@@ -115,7 +115,8 @@ def load_data(script_args, training_args):
     if script_args.drop_longer_than:
         train = train.filter(lambda n: n <= script_args.drop_longer_than, input_columns="tokens")
     if script_args.max_train_rows:
-        train = train.select(range(min(script_args.max_train_rows, len(train))))
+        # A random subset: the first rows are all from the first file (Europarl sorts first).
+        train = train.shuffle(seed=training_args.seed).select(range(min(script_args.max_train_rows, len(train))))
     train = train.select_columns(keep)
     if not script_args.validation_file:
         return train, None
