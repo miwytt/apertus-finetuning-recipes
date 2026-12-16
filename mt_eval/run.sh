@@ -9,6 +9,6 @@ PANEL=${PANEL:-$ROOT/data/dev/v3/bouquet_dev.parquet}
 OUT=$SCRATCH/mt-eval/$NAME/translations.parquet
 GLOTLID=$(ls $SCRATCH/hf/hub/models--cis-lmu--glotlid/snapshots/*/model.bin)
 srun --environment=apertus15 bash -c "cd $PWD && set -e
-    python mt_eval/generate.py --model $MODEL --panel $PANEL --output $OUT $*
+    $SCRATCH/venvs/apertus15-train/bin/python mt_eval/generate.py --model $MODEL --panel $PANEL --output $OUT $*
     $SCRATCH/venvs/mt-scorer/bin/python mt_eval/score.py $OUT --rl-infra $ROOT/experiments/rl-infra \
         --walar $ROOT/experiments/WALAR --glotlid $GLOTLID --cometkiwi-python $SCRATCH/venvs/mt-kiwi/bin/python"
