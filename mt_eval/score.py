@@ -59,7 +59,9 @@ def summary(rows, key):
     chrf = Chrf(**CHRF)
     groups = {}
     for r in rows:
-        groups.setdefault(r[key] if key != "direction" else f"{r['src_lang']}->{r['tgt_lang']}", []).append(r)
+        # English has no resource band: its tgt_ft_resourcedness is None.
+        name = f"{r['src_lang']}->{r['tgt_lang']}" if key == "direction" else r[key] or "english"
+        groups.setdefault(name, []).append(r)
     result = []
     for name, members in sorted(groups.items()):
         line = {"group_by": key, "group": name, "rows": len(members)}
