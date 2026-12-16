@@ -62,7 +62,7 @@ def main():
             ax.text(j, i, fmt.format(value), ha="center", va="center", fontsize=8.5,
                     color="white" if dark else "#1a1a1a")
         ax.set_title(title, fontsize=10.5, loc="left")
-        ax.set_xticks([0, 1], ["xx → en", "en → xx"], fontsize=8.5)
+        ax.set_xticks([0, 1], ["xx → en\nleft → right", "en → xx\nright → left"], fontsize=8.5)
         ax.xaxis.tick_top()
         for boundary in np.cumsum([len(v) for v in BANDS.values()]) - 0.5:  # band and pair separators
             ax.axhline(boundary, color="white", linewidth=3)
