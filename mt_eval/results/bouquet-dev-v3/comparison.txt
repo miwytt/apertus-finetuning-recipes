@@ -1,0 +1,66 @@
+# BOUQuET dev v3: fine-tuned MT SFT mixes against the baseline
+
+BOUQuET dev (504 sentences per direction), greedy decoding, at most 1,024 new tokens. Scores are averaged over the directions of each block, each direction weighted equally (chrF++ is corpus-level per direction).
+Mix rows give the change from the baseline (token-limit share absolute), sorted by MetricX error.
+COMET-Kiwi is reference-free and scores copies of the source fairly high, so it understates copying.
+
+## English → xx (19 directions)
+
+| Mix | chrF++ | MetricX | COMET-Kiwi | Right language | Token limit |
+|---|---:|---:|---:|---:|---:|
+| baseline | 33.7 | 7.17 | 0.736 | 81.8% | 6.2% |
+| next10-best-htmt | +4.8 | -0.62 | +0.013 | +6.3 pt | 2.1% |
+| next10-best | +4.8 | -0.48 | +0.011 | +5.2 pt | 2.0% |
+| edu-best | +4.5 | -0.34 | +0.004 | +5.6 pt | 2.5% |
+| next10-random | +3.7 | -0.07 | +0.001 | +3.6 pt | 2.5% |
+| edu-random | +4.1 | +0.10 | -0.004 | +2.6 pt | 1.9% |
+| edu-best-htmt | +2.2 | +0.16 | -0.007 | +1.7 pt | 2.5% |
+
+## xx → English (19 directions)
+
+| Mix | chrF++ | MetricX | COMET-Kiwi | Right language | Token limit |
+|---|---:|---:|---:|---:|---:|
+| baseline | 51.8 | 4.56 | 0.794 | 95.5% | 0.1% |
+| next10-random | -6.1 | +2.38 | -0.009 | -19.1 pt | 0.4% |
+| edu-random | -6.7 | +2.59 | -0.009 | -20.9 pt | 0.2% |
+| next10-best | -8.5 | +3.11 | -0.013 | -24.6 pt | 0.3% |
+| next10-best-htmt | -9.9 | +3.65 | -0.015 | -28.0 pt | 0.2% |
+| edu-best-htmt | -11.3 | +4.08 | -0.016 | -32.8 pt | 0.2% |
+| edu-best | -12.0 | +4.18 | -0.015 | -31.9 pt | 0.3% |
+
+## Non-English pairs (12 directions)
+
+| Mix | chrF++ | MetricX | COMET-Kiwi | Right language | Token limit |
+|---|---:|---:|---:|---:|---:|
+| baseline | 29.6 | 7.13 | 0.702 | 77.3% | 4.2% |
+| next10-best-htmt | +0.9 | +0.93 | +0.019 | -7.5 pt | 2.5% |
+| edu-best-htmt | +0.4 | +0.94 | +0.022 | -7.6 pt | 3.0% |
+| next10-random | +0.4 | +1.09 | +0.020 | -8.0 pt | 2.5% |
+| next10-best | -0.1 | +1.23 | +0.019 | -9.8 pt | 2.7% |
+| edu-random | -0.3 | +1.31 | +0.018 | -9.5 pt | 2.5% |
+| edu-best | -0.1 | +1.48 | +0.012 | -9.5 pt | 3.0% |
+
+## English → xx by resource band of the non-English language (absolute)
+
+| Mix | MetricX high | MetricX mid | MetricX low | chrF++ low | Right language low |
+|---|---:|---:|---:|---:|---:|
+| baseline | 2.28 | 6.39 | 13.66 | 21.4 | 70% |
+| edu-random | 3.76 | 7.48 | 11.13 | 31.3 | 80% |
+| next10-random | 3.67 | 7.36 | 10.85 | 30.4 | 82% |
+| edu-best | 3.84 | 6.83 | 10.31 | 32.5 | 86% |
+| next10-best | 3.82 | 6.51 | 10.23 | 33.1 | 84% |
+| edu-best-htmt | 4.00 | 7.46 | 11.07 | 30.1 | 80% |
+| next10-best-htmt | 3.57 | 6.39 | 10.17 | 32.6 | 86% |
+
+## xx → English by resource band of the non-English language (absolute)
+
+| Mix | MetricX high | MetricX mid | MetricX low | chrF++ low | Right language low |
+|---|---:|---:|---:|---:|---:|
+| baseline | 1.91 | 3.41 | 8.79 | 41.9 | 88% |
+| edu-random | 2.65 | 4.81 | 14.73 | 28.1 | 41% |
+| next10-random | 2.50 | 4.34 | 14.72 | 28.1 | 41% |
+| edu-best | 3.15 | 6.34 | 17.66 | 18.5 | 21% |
+| next10-best | 2.85 | 5.12 | 15.83 | 24.5 | 33% |
+| edu-best-htmt | 3.77 | 6.09 | 16.85 | 22.1 | 26% |
+| next10-best-htmt | 2.94 | 5.44 | 17.11 | 20.7 | 25% |
+
